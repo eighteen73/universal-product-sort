@@ -20,6 +20,12 @@ class CategoryOrderRepository {
 	public const META_KEY = '_universal_product_sort_category_order';
 
 	/**
+	 * Query var marker used to bypass our own pre_get_posts / posts_clauses hooks
+	 * when issuing the category's backing product lookup (prevents recursion).
+	 */
+	public const INTERNAL_QUERY_VAR = 'universal_product_sort_internal';
+
+	/**
 	 * Runtime cache group for category order lookups.
 	 */
 	private const CACHE_GROUP = 'universal_product_sort';
@@ -135,15 +141,16 @@ class CategoryOrderRepository {
 	private function get_category_product_ids( int $term_id ): array {
 		$products = get_posts(
 			[
-				'post_type'           => 'product',
-				'post_status'         => [ 'publish', 'private', 'draft', 'pending' ],
-				'posts_per_page'      => -1,
-				'fields'              => 'ids',
-				'orderby'             => 'menu_order title',
-				'order'               => 'ASC',
-				'ignore_sticky_posts' => true,
-				'no_found_rows'       => true,
-				'tax_query'           => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				'post_type'             => 'product',
+				'post_status'           => [ 'publish', 'private', 'draft', 'pending' ],
+				'posts_per_page'        => -1,
+				'fields'                => 'ids',
+				'orderby'               => 'menu_order title',
+				'order'                 => 'ASC',
+				'ignore_sticky_posts'   => true,
+				'no_found_rows'         => true,
+				self::INTERNAL_QUERY_VAR => true,
+				'tax_query'             => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 					[
 						'taxonomy' => 'product_cat',
 						'field'    => 'term_id',
