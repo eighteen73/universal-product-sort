@@ -141,16 +141,16 @@ class CategoryOrderRepository {
 	private function get_category_product_ids( int $term_id ): array {
 		$products = get_posts(
 			[
-				'post_type'             => 'product',
-				'post_status'           => [ 'publish', 'private', 'draft', 'pending' ],
-				'posts_per_page'        => -1,
-				'fields'                => 'ids',
-				'orderby'               => 'menu_order title',
-				'order'                 => 'ASC',
-				'ignore_sticky_posts'   => true,
-				'no_found_rows'         => true,
+				'post_type'              => 'product',
+				'post_status'            => [ 'publish', 'private', 'draft', 'pending' ],
+				'posts_per_page'         => -1,
+				'fields'                 => 'ids',
+				'orderby'                => 'menu_order title',
+				'order'                  => 'ASC',
+				'ignore_sticky_posts'    => true,
+				'no_found_rows'          => true,
 				self::INTERNAL_QUERY_VAR => true,
-				'tax_query'             => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				'tax_query'              => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 					[
 						'taxonomy' => 'product_cat',
 						'field'    => 'term_id',
