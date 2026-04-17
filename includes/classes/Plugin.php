@@ -48,7 +48,7 @@ class Plugin {
 		$this->category_query_ordering   = new CategoryQueryOrdering( $this->category_order_repository );
 
 		add_action( 'init', [ $this, 'load_textdomain' ] );
-		add_action( 'wp', [ $this->category_query_ordering, 'register_hooks' ] );
+		$this->category_query_ordering->register_hooks();
 		add_action( 'admin_init', [ $this->admin_ordering, 'register_hooks' ] );
 	}
 

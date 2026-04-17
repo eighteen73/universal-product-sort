@@ -55,7 +55,11 @@ class CategoryQueryOrdering {
 	 * @return void
 	 */
 	public function capture_category_ordering( WP_Query $query ): void {
-		if ( is_admin() && ! wp_doing_ajax() ) {
+		if ( $query->get( CategoryOrderRepository::INTERNAL_QUERY_VAR ) ) {
+			return;
+		}
+
+		if ( is_admin() && ! wp_doing_ajax() && ! $this->is_admin_product_sort_request() ) {
 			return;
 		}
 
@@ -88,6 +92,10 @@ class CategoryQueryOrdering {
 	 * @return array
 	 */
 	public function apply_category_ordering_clauses( array $clauses, WP_Query $query ): array {
+		if ( $query->get( CategoryOrderRepository::INTERNAL_QUERY_VAR ) ) {
+			return $clauses;
+		}
+
 		$ordered_ids = $query->get( self::QUERY_VAR_ORDER_IDS );
 		if ( ! is_array( $ordered_ids ) || empty( $ordered_ids ) ) {
 			return $clauses;
@@ -108,6 +116,30 @@ class CategoryQueryOrdering {
 		);
 
 		return $clauses;
+	}
+
+	/**
+	 * Detects the WooCommerce admin Products "Sorting" list screen, where we want
+	 * our per-category order to drive the listed rows.
+	 *
+	 * @return bool
+	 */
+	private function is_admin_product_sort_request(): bool {
+		if ( ! is_admin() || wp_doing_ajax() ) {
+			return false;
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		$post_type     = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : '';
+		$orderby_param = isset( $_GET['orderby'] ) ? rawurldecode( sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) ) : '';
+		$category_slug = isset( $_GET['product_cat'] ) ? sanitize_title( wp_unslash( $_GET['product_cat'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		if ( 'product' !== $post_type || 'menu_order title' !== $orderby_param || '' === $category_slug ) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**
@@ -151,6 +183,13 @@ class CategoryQueryOrdering {
 	 * @return bool
 	 */
 	private function should_apply_custom_order( WP_Query $query ): bool {
+		// If the visitor hasn't explicitly chosen a sort order via the URL, our
+		// per-category order should win over the site's default catalog orderby
+		// (which WooCommerce may set to 'date', 'popularity', etc.).
+		if ( ! isset( $_GET['orderby'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return true;
+		}
+
 		$orderby = $query->get( 'orderby' );
 		if ( ! is_string( $orderby ) || '' === $orderby ) {
 			return true;
