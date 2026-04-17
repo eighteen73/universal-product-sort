@@ -151,7 +151,6 @@ class AdminOrdering {
 
 		// Product term relations changed; invalidate in-memory category caches.
 		$this->repository->invalidate_all_caches();
-		$this->clear_compatibility_transients();
 	}
 
 	/**
@@ -162,7 +161,6 @@ class AdminOrdering {
 	 */
 	public function invalidate_term_cache( int $term_id ): void {
 		$this->repository->invalidate_term_order_cache( $term_id );
-		$this->clear_compatibility_transients();
 	}
 
 	/**
