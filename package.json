@@ -16,7 +16,7 @@
 		"format:js": "eslint --fix \"./src/**/*.js\"",
 		"format:php": "composer run format",
 		"lint": "npm run lint:css && npm run lint:js && npm run lint:php",
-		"lint:css": "wp-scripts lint-style",
+		"lint:css": "wp-scripts lint-style --allow-empty-input",
 		"lint:js": "wp-scripts lint-js",
 		"lint:php": "composer run lint",
 		"lint:md:docs": "wp-scripts lint-md-docs",
