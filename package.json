@@ -26,6 +26,8 @@
 		"pot": "wp i18n make-pot . languages/universal-product-sort.pot --domain=universal-product-sort --exclude=node_modules,vendor,.git"
 	},
 	"devDependencies": {
+		"@eslint/eslintrc": "^3.3.5",
+		"@eslint/js": "^8.57.1",
 		"@eighteen73/eslint-config-wordpress": "latest",
 		"@eighteen73/stylelint-config-wordpress": "latest",
 		"@wordpress/browserslist-config": "latest",
